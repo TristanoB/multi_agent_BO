@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\title{\vspace{-1cm}
+Interactions in Multi-Agent Bayesian Optimization under Noise and Limited Budgets}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.1cm}
+
+\paragraph{Motivation.}
+This project studies noisy black-box optimization through the lens of interacting agents. We consider a population of local Bayesian optimizers that sequentially query an unknown noisy objective under a strict evaluation budget, while exchanging partial information through an interaction graph. Bayesian Optimization (BO) is a natural framework for expensive black-box problems with unreliable gradients \cite{RW2006,Srinivas2012,Snoek2012,Shahriari2016}. Moreover, the literature on parallel and distributed BO shows that coordinating several evaluations can improve sample efficiency \cite{Desautels2014}, while recent work on multi-agent BO suggests that explicit cooperation mechanisms can be beneficial in decentralized settings \cite{Krishnamoorthy2023,Sycara2024}. Our goal is therefore not only to optimize well, but to study how \emph{interaction laws} shape the collective search process.
+
+\paragraph{Problem formulation.}
+Let $f:\mathcal X \to \mathbb R$ be an unknown function on a compact search space $\mathcal X \subset \mathbb R^d$. The goal is to solve
+\[
+x^\star \in \arg\min_{x \in \mathcal X} f(x),
+\]
+but we only observe noisy evaluations
+\[
+y = f(x) + \varepsilon,
+\]
+where $\varepsilon$ is a random noise term, and function evaluations are expensive. We also assume that gradients are unavailable or unreliable. In BO, a probabilistic surrogate model is fitted from past evaluations
+\[
+\mathcal D_t = \{(x_s,y_s)\}_{s=1}^t,
+\]
+and a new query point is chosen by maximizing an acquisition function:
+\[
+x_{t+1} \in \arg\max_{x \in \mathcal X} a_t(x).
+\]
+
+\paragraph{Why a multi-agent BO framework?}
+A multi-agent extension is natural for two reasons. First, when the evaluation budget is limited, several local optimizers may explore the space in parallel while maintaining diversity, as in batch or parallel BO \cite{Desautels2014}. Second, explicit interactions between agents make it possible to study how communication, topology, and information sharing affect the exploration/exploitation trade-off, which is less visible in standard centralized BO. We therefore model optimization as an interacting stochastic system rather than only as a sequential decision problem.
+
+\paragraph{Multi-agent perspective.}
+We consider $N$ agents connected by an interaction graph $G=(V,E)$. Agent $i$ maintains a local history
+\[
+\mathcal D_t^{(i)}=\{(x_s^{(i)},y_s^{(i)})\}_{s\le t},
+\]
+a local surrogate model, and a local acquisition rule:
+\[
+x_{t+1}^{(i)} \in \arg\max_{x \in \mathcal X} a_t^{(i)}(x).
+\]
+The global search process is viewed as
+\[
+\bigl(\mathcal D_t^{(1)},\dots,\mathcal D_t^{(N)}\bigr)
+\longrightarrow
+\bigl(\mathcal D_{t+1}^{(1)},\dots,\mathcal D_{t+1}^{(N)}\bigr),
+\]
+where the update of each agent depends on its own observations and on local interactions. The total number of evaluations is constrained by a global budget
+\[
+\sum_{i=1}^N T_i \leq B.
+\]
+
+\paragraph{Interactions to be studied.}
+We will compare:
+\begin{itemize}[leftmargin=5mm]
+    \item \textbf{independent agents}, with no communication;
+    \item \textbf{neighborhood-best sharing}, where each agent receives the best point found by its neighbors;
+    \item \textbf{posterior-level sharing}, where agents exchange uncertainty or local surrogate information;
+    \item \textbf{repulsive interactions}, discouraging multiple agents from querying the same region;
+    \item \textbf{different graph topologies}: complete graph, ring, grid, or small-world networks.
+\end{itemize}
+The focus is thus on \emph{interactions}, not only on final performance. We want to understand whether local communication rules improve exploration, and whether collective phenomena such as premature consensus or persistent diversity emerge from the interaction structure \cite{Krishnamoorthy2023,Sycara2024}.
+
+\paragraph{Experimental protocol.}
+The project will rely primarily on synthetic environments, allowing controlled in silico experiments. We will consider multimodal and oscillatory objective functions, corrupted by additive Gaussian noise and, if time permits, heavy-tailed noise. The main variables of interest will be:
+\begin{itemize}[leftmargin=5mm]
+    \item noise level and noise distribution;
+    \item total evaluation budget $B$;
+    \item dimension $d$ of the search space;
+    \item number of agents $N$;
+    \item topology and strength of interactions.
+\end{itemize}
+Performance will be evaluated through the best value found after budget $B$, simple regret, robustness across random seeds, and diversity of explored points.
+
+\paragraph{Context and application to quantum calibration.}
+A motivating application comes from quantum hardware calibration, where one often seeks to optimize control parameters (pulse amplitude, frequency, duration, phase) from noisy measurements, with gradients unavailable or unreliable. In that setting, the objective function is only accessible through expensive evaluations, making it a natural instance of noisy black-box optimization. This application motivates the project and may serve as a secondary experimental context, while the main focus remains on the agent-based structure of the optimization process itself \cite{Cortes2022}.
+
+\paragraph{Possible extension.}
+In a second stage, one may investigate whether the interaction laws themselves can be optimized or learned. For example, communication frequency, message content, or repulsion strength could be tuned by meta-optimization. This remains secondary: the main goal is first to analyze and compare explicit, interpretable interaction laws in a multi-agent BO framework.
+
+\paragraph{Expected contribution.}
+The project aims to provide a clean simulation-based framework for studying how local interactions between Bayesian agents affect collective optimization under noise and budget constraints. Its contribution is mainly methodological and conceptual: it treats multi-agent BO as an interacting stochastic system and uses synthetic experiments to analyze how communication, topology, and diversity control shape emergent search behavior.
+
+\vspace{1mm}
+\begin{thebibliography}{99}\small
+
+\bibitem{RW2006}
+C. E. Rasmussen and C. K. I. Williams.
+\newblock \emph{Gaussian Processes for Machine Learning}.
+\newblock MIT Press, 2006.
+
+\bibitem{Srinivas2012}
+N. Srinivas, A. Krause, S. M. Kakade, and M. Seeger.
+\newblock Information-Theoretic Regret Bounds for Gaussian Process Optimization in the Bandit Setting.
+\newblock \emph{IEEE Transactions on Information Theory}, 58(5):3250--3265, 2012.
+
+\bibitem{Snoek2012}
+J. Snoek, H. Larochelle, and R. P. Adams.
+\newblock Practical Bayesian Optimization of Machine Learning Algorithms.
+\newblock \emph{NeurIPS}, 2012.
+
+\bibitem{Desautels2014}
+T. Desautels, A. Krause, and J. W. Burdick.
+\newblock Parallelizing Exploration-Exploitation Tradeoffs in Gaussian Process Bandit Optimization.
+\newblock \emph{Journal of Machine Learning Research}, 15:4053--4103, 2014.
+
+\bibitem{Shahriari2016}
+B. Shahriari, K. Swersky, Z. Wang, R. P. Adams, and N. de Freitas.
+\newblock Taking the Human Out of the Loop: A Review of Bayesian Optimization.
+\newblock \emph{Proceedings of the IEEE}, 104(1):148--175, 2016.
+
+\bibitem{Krishnamoorthy2023}
+D. Krishnamoorthy, A. Marques, Z. Mahmood, and J. Grossmann.
+\newblock Multi-Agent Black-Box Optimization using a Bayesian Optimization Framework.
+\newblock \emph{IFAC-PapersOnLine}, 56(2):10999--11004, 2023.
+
+\bibitem{Sycara2024}
+K. Sycara et al.
+\newblock Cooperative Bayesian Optimization for Imperfect Agents.
+\newblock \emph{arXiv preprint arXiv:2403.04442}, 2024.
+
+\bibitem{Cortes2022}
+C. L. Cortes, A. Gray, and D. Englund.
+\newblock Sample-Efficient Adaptive Calibration of Quantum Networks Using Bayesian Optimization.
+\newblock \emph{Physical Review Applied}, 17:034067, 2022.
+
+\end{thebibliography}
+
+\end{document}
